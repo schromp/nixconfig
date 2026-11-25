@@ -27,6 +27,10 @@ in
         path = "${inputs.clickhouse-skills}";
         subdir = "skills";
       };
+      atproto = {
+        path = "${inputs.atproto-skills}";
+        subdir = "skills";
+      };
       # nested as <group>/<skill>; picked in skills.explicit below under flat IDs
       grafana = {
         path = "${inputs.grafana-skills}";
@@ -63,6 +67,14 @@ in
       "infra-clickhouse"
       "infra-postgres"
       "frontend-design"
+      # ATProto (same set as the paseo-vm repo)
+      "atproto-attestation"
+      "atproto-cid"
+      "atproto-identity-resolution"
+      "atproto-lexicon"
+      "atproto-oauth"
+      "atproto-publish-lexicon"
+      "atproto-repository"
     ];
 
     # Grafana core + LGTM. Claude Code only finds skills one level deep, so each nested

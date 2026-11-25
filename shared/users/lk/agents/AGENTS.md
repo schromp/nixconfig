@@ -57,9 +57,17 @@ direnv allow                         # authorize direnv for project
 
 # Herdr
 
-If `$HC_TERMINAL_ID` is set, you are running inside Herdr: your terminal is a pane in
-the user's Herdr window, next to their other panes and agents. Load the `herdr-core`
-skill at the start and use it whenever it fits, not only when asked.
+Herdr is a terminal window the user has open on this machine. You are only inside it if
+`$HC_TERMINAL_ID` is set in your shell (check with `printenv HC_TERMINAL_ID`). If it is
+unset or empty, you are NOT in Herdr, even though Herdr may be open elsewhere. That is
+the case for agents run by Paseo (`$PASEO_AGENT_ID` is set): do not claim to be in
+Herdr, do not load `herdr-core`, and use your harness's normal background mechanisms.
+
+The rest of this section applies only when `$HC_TERMINAL_ID` is set.
+
+You are in Herdr: your terminal is a pane in the user's Herdr window, next to their
+other panes and agents. Load the `herdr-core` skill at the start and use it whenever it
+fits, not only when asked.
 
 Run background and long-running work in Herdr panes (via `hc`), not your harness's own
 background mechanism, so the user can watch it in their window. This covers dev

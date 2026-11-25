@@ -83,6 +83,10 @@
       url = "github:ClickHouse/agent-skills";
       flake = false;
     };
+    atproto-skills = {
+      url = "github:ngerakines/atproto-skills";
+      flake = false;
+    };
     grafana-skills = {
       url = "github:grafana/skills";
       flake = false;

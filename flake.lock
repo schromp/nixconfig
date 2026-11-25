@@ -69,6 +69,22 @@
         "type": "github"
       }
     },
+    "atproto-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1776910645,
+        "narHash": "sha256-szpLSbGiS9Qpul61VJuVuqnxptVyrGxmFKn/aqmuo5Y=",
+        "owner": "ngerakines",
+        "repo": "atproto-skills",
+        "rev": "9a22ebf2b230ed0840c7d1971a8b8c3a2da139e6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ngerakines",
+        "repo": "atproto-skills",
+        "type": "github"
+      }
+    },
     "awww": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -1333,6 +1349,7 @@
       "inputs": {
         "agent-skills": "agent-skills",
         "anthropic-skills": "anthropic-skills",
+        "atproto-skills": "atproto-skills",
         "awww": "awww",
         "clickhouse-skills": "clickhouse-skills",
         "dms": "dms",

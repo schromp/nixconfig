@@ -72,11 +72,6 @@
     # no nixpkgs follows: it pins nixpkgs to match the cached Flutter engine
     veshell.url = "github:free-explorers/veshell";
 
-    noctalia = {
-      url = "github:noctalia-dev/noctalia-shell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     dms = {
       url = "github:AvengeMedia/DankMaterialShell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -85,6 +80,8 @@
     firefox.url = "github:nix-community/flake-firefox-nightly";
     firefox.inputs.nixpkgs.follows = "nixpkgs";
     emacs-overlay.url = "github:nix-community/emacs-overlay";
+
+    colibri.url = "github:schromp/colibri.social/nix-flake";
 
     # no nixpkgs follows, so the numtide binary cache actually hits
     llm-agents.url = "github:numtide/llm-agents.nix";
@@ -137,10 +134,6 @@
           nix-darwin
           ;
       };
-      # pkgs = nixpkgs.legacyPackages."x86_64-linux";
-      colorschemes-pkg = import ./colorschemes/package.nix {
-        pkgs = nixpkgs.legacyPackages."x86_64-linux";
-      };
     in
     {
       nixosConfigurations = hosts.nixosSystems;
@@ -148,8 +141,6 @@
       homeConfigurations = hosts.hmSystems;
 
       packages = import ./packages { inherit nixpkgs; };
-
-      colorschemes = colorschemes-pkg;
 
       darwinConfigurations = hosts.darwinSystems;
     };

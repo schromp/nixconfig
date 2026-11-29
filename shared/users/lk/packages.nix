@@ -48,6 +48,7 @@ with pkgs;
   nautilus
   chromium
   trezor-suite
+  inputs.colibri.packages.${pkgs.stdenv.hostPlatform.system}.default
 
   zed-editor
   claude-code

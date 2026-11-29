@@ -57,6 +57,7 @@
     terraform-ls
     helm-ls
     biome
+    svelte-language-server
 
     gleam
     beamPackages.erlang

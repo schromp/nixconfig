@@ -1,8 +1,11 @@
 {
   inputs,
-  pkgs,
+  config,
   ...
 }:
+let
+  zenConfigPath = "${config.home.homeDirectory}/.zen";
+in
 {
   imports = [
     inputs.zen-browser.homeModules.beta
@@ -12,10 +15,18 @@
 
   programs.zen-browser = {
     enable = true;
-    # policies = {
-    #   DisableAppUpdate = true;
-    #   DisableTelemetry = true;
-    #   # find more options here: https://mozilla.github.io/policy-templates/
-    # };
+    configPath = zenConfigPath;
+
+    profiles.default = {
+      id = 0;
+      path = "default";
+      isDefault = true;
+
+      settings = {
+        "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
+      };
+
+      userChrome = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/dms/zen.css";
+    };
   };
 }

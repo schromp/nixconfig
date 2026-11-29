@@ -20,7 +20,7 @@ in
       config.lib.file.mkOutOfStoreSymlink /home/lk/repos/nixconfig/modules/home/niri/config.kdl;
 
     home.packages = with pkgs; [
-      inputs.awww.packages.${pkgs.stdenv.hostPlatform.system}.awww
+      # inputs.awww.packages.${pkgs.stdenv.hostPlatform.system}.awww
       brightnessctl
       wl-clipboard
 

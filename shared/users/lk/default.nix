@@ -38,8 +38,8 @@
       ./helix/helix.nix
       ./vicinae.nix
       ./helix/helix.nix
-      # ./noctalia/noctalia.nix
-      # ./dms/dms.nix
+      ./dms/dms.nix
+      ./matugen/matugen.nix
       ./zellij/zellij.nix
       # ./opencode/opencode.nix
       ./pi/pi.nix
@@ -102,7 +102,7 @@
         keymap = "us-umlaute";
         desktop = {
           defaultTerminal = "wezterm";
-          defaultBrowser = "firefox";
+          defaultBrowser = "zen";
           defaultFileManager = "pcmanfm";
           defaultScreenshotTool = "swappy";
           defaultAppRunner = "vicinae";

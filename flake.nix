@@ -10,6 +10,7 @@
       "https://vicinae.cachix.org"
       "https://cache.numtide.com"
       "https://veshell.cachix.org"
+      "https://colibri-social.cachix.org"
     ];
     extra-trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
@@ -18,6 +19,7 @@
       "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "veshell.cachix.org-1:C8J71PCJ1Fx4+4shICPNsSOnGgijVEHZCTrWhbYyjOI="
+      "colibri-social.cachix.org-1:KYhrIJSEvn9u5QnWIRADiWKAY8pFv9rDBC0qTgMdLcU="
     ];
   };
 
@@ -81,7 +83,7 @@
     firefox.inputs.nixpkgs.follows = "nixpkgs";
     emacs-overlay.url = "github:nix-community/emacs-overlay";
 
-    colibri.url = "github:schromp/colibri.social/nix-flake";
+    colibri.url = "github:colibri-social/colibri.social";
 
     # no nixpkgs follows, so the numtide binary cache actually hits
     llm-agents.url = "github:numtide/llm-agents.nix";

@@ -98,12 +98,7 @@
                 "pane": {
                   "header": {
                     "content": {
-                      "mod": "herdr-nvim-header",
-                      "props": {
-                        "replaces": {
-                          "mod": "pane"
-                        }
-                      }
+                      "mod": "pane"
                     },
                     "reveal": "always",
                     "height": 30,
@@ -136,16 +131,7 @@
                       "id": "files",
                       "type": "block",
                       "content": {
-                        "mod": "herdr-nvim",
-                        "props": {
-                          "replaces": {
-                            "mod": "files-open"
-                          },
-                          "panel_width_was": {
-                            "px": 368
-                          },
-                          "panel_width": 300
-                        }
+                        "mod": "files-open"
                       }
                     },
                     {
@@ -199,17 +185,6 @@
     16
   ],
   "floating": [
-    {
-      "id": "herdr-nvim-sync",
-      "content": {
-        "mod": "herdr-nvim",
-        "props": {
-          "role": "sync"
-        }
-      },
-      "edge": "bottom",
-      "align": "end"
-    },
     {
       "id": "pane-or-tab",
       "content": {

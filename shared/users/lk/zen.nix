@@ -26,7 +26,7 @@ in
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
       };
 
-      userChrome = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/dms/zen.css";
+      # userChrome = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/dms/zen.css";
     };
   };
 }

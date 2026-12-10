@@ -33,10 +33,12 @@
     };
   };
 
+  # now-playing overlay: shared/users/lk/obs-now-playing (Browser Source on :8765)
+  programs.obs-studio.enable = true;
+
   environment.systemPackages = with pkgs; [
     renoise
     supercollider
-    obs-studio
     r2modman
     # kicad
     # audacity

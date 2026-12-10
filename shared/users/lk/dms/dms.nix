@@ -1,8 +1,21 @@
-{ inputs, ... }:
+{ inputs, pkgs, ... }:
 {
   imports = [
     inputs.dms.homeModules.dank-material-shell
     # inputs.dms.homeModules.niri
+  ];
+
+  # Dependencies for the Quick Capture plugin (hthienloc/dms-plugins).
+  # The DMS `plugins` option only links plugin sources, it does not install deps.
+  home.packages = with pkgs; [
+    gpu-screen-recorder
+    wf-recorder
+    ffmpeg
+    imagemagick
+    img2pdf
+    tesseract
+    zbar
+    wl-clipboard
   ];
 
   programs.dank-material-shell = {

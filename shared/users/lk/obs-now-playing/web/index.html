@@ -1,0 +1,479 @@
+<!doctype html>
+<!--
+  Now-playing overlay for an OBS Browser Source, Material 3 Expressive.
+  Colours come from the cover art (a Material You–style tonal scheme).
+
+  URL params:
+    ?scheme=light        light scheme (default dark)
+    ?hideOnPause=10      hide the card after 10 s paused (default: stay)
+    ?scale=1.25          scale the whole card
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Now playing</title>
+<style>
+  @font-face { font-family: "NP Flex"; src: url("/fonts/text") format("truetype"); font-weight: 100 1000; font-stretch: 25% 151%; }
+  @font-face { font-family: "NP Symbols"; src: url("/fonts/icons") format("truetype"); font-weight: 100 700; }
+
+  /* registered so colour changes between tracks animate */
+  @property --primary { syntax: "<color>"; inherits: true; initial-value: #d0bcff; }
+  @property --on-primary { syntax: "<color>"; inherits: true; initial-value: #381e72; }
+  @property --primary-container { syntax: "<color>"; inherits: true; initial-value: #4f378b; }
+  @property --on-primary-container { syntax: "<color>"; inherits: true; initial-value: #eaddff; }
+  @property --secondary-container { syntax: "<color>"; inherits: true; initial-value: #4a4458; }
+  @property --on-secondary-container { syntax: "<color>"; inherits: true; initial-value: #e8def8; }
+  @property --tertiary { syntax: "<color>"; inherits: true; initial-value: #efb8c8; }
+  @property --surface-container { syntax: "<color>"; inherits: true; initial-value: #211f26; }
+  @property --surface-container-highest { syntax: "<color>"; inherits: true; initial-value: #36343b; }
+  @property --on-surface { syntax: "<color>"; inherits: true; initial-value: #e6e0e9; }
+  @property --on-surface-variant { syntax: "<color>"; inherits: true; initial-value: #cac4d0; }
+
+  :root {
+    --spring-spatial: cubic-bezier(0.38, 1.21, 0.22, 1.00);
+    --spring-fast: cubic-bezier(0.42, 1.67, 0.21, 0.90);
+    --effects: cubic-bezier(0.34, 0.80, 0.34, 1.00);
+    --scale: 1;
+    transition: --primary 900ms var(--effects), --on-primary 900ms var(--effects),
+      --primary-container 900ms var(--effects), --on-primary-container 900ms var(--effects),
+      --secondary-container 900ms var(--effects), --on-secondary-container 900ms var(--effects),
+      --tertiary 900ms var(--effects), --surface-container 900ms var(--effects),
+      --surface-container-highest 900ms var(--effects), --on-surface 900ms var(--effects),
+      --on-surface-variant 900ms var(--effects);
+  }
+
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  body { padding: 24px; font-family: "NP Flex", "Roboto Flex", Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+
+  .icon {
+    font-family: "NP Symbols", "Material Symbols Rounded";
+    font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal;
+    font-feature-settings: "liga"; font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24;
+    display: inline-block; white-space: nowrap; -webkit-font-feature-settings: "liga";
+  }
+
+  .card {
+    position: relative; isolation: isolate; overflow: hidden;
+    width: 480px; height: 128px; box-sizing: border-box;
+    padding: 12px; gap: 16px;
+    display: flex; align-items: center;
+    border-radius: 32px;
+    background: var(--surface-container);
+    color: var(--on-surface);
+    transform-origin: 64px 50%;
+    zoom: var(--scale);
+    transition: transform 650ms var(--spring-spatial), opacity 300ms var(--effects), border-radius 650ms var(--spring-spatial);
+  }
+  .card.hidden { transform: scale(0.6) translateX(-40px); opacity: 0; border-radius: 64px; }
+  .card.paused { border-radius: 24px; }
+
+  /* soft wash of the cover behind everything */
+  .wash {
+    position: absolute; inset: -40%; z-index: -1;
+    background-size: cover; background-position: center;
+    filter: blur(48px) saturate(1.6); opacity: 0.30;
+    transition: opacity 900ms var(--effects);
+  }
+  .wash::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 20%, var(--surface-container) 75%); }
+
+  .art {
+    position: relative; flex: none; width: 104px; height: 104px;
+  }
+  .art .cover {
+    position: absolute; inset: 0; border-radius: 20px; overflow: hidden;
+    background: var(--primary-container);
+    transition: border-radius 650ms var(--spring-spatial);
+  }
+  .paused .art .cover { border-radius: 52px; }
+  .art img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transition: opacity 600ms var(--effects), transform 900ms var(--spring-spatial);
+    transform: scale(1.15);
+  }
+  .art img.shown { opacity: 1; transform: scale(1); }
+  .cover.has-art .placeholder { display: none; }
+  .art .placeholder {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    color: var(--on-primary-container); font-size: 44px;
+  }
+
+  .badge {
+    position: absolute; right: -8px; bottom: -8px; width: 44px; height: 44px;
+    display: grid; place-items: center;
+  }
+  .badge svg { position: absolute; inset: 0; overflow: visible; }
+  .badge path { fill: var(--primary); stroke: var(--surface-container); stroke-width: 4px; paint-order: stroke; }
+  .badge .glyph { position: relative; color: var(--on-primary); }
+  .badge .pause { font-size: 22px; display: none; }
+  .paused .badge .pause { display: block; }
+  .paused .badge .bars { display: none; }
+  .bars { display: flex; gap: 2.5px; align-items: center; height: 16px; }
+  .bars i { width: 3.5px; border-radius: 2px; background: currentColor; animation: bar 900ms var(--effects) infinite alternate; }
+  .bars i:nth-child(1) { animation-delay: -300ms; }
+  .bars i:nth-child(2) { animation-delay: -650ms; animation-duration: 700ms; }
+  .bars i:nth-child(3) { animation-delay: -100ms; animation-duration: 1050ms; }
+  @keyframes bar { from { height: 4px; } to { height: 16px; } }
+
+  .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+  .chip {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 4px;
+    height: 22px; padding: 0 9px 0 6px; border-radius: 11px;
+    background: var(--secondary-container); color: var(--on-secondary-container);
+    font-size: 11.5px; font-weight: 640; letter-spacing: 0.04em; text-transform: capitalize;
+    font-variation-settings: "wdth" 110;
+    margin-bottom: 3px;
+  }
+  .chip .icon { font-size: 15px; }
+
+  .marquee { overflow: hidden; white-space: nowrap; }
+  .marquee.overflow { mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .marquee span { display: inline-block; }
+  .marquee.overflow span { animation: marquee var(--dur, 12s) linear infinite; padding-right: 48px; }
+  @keyframes marquee { 0%, 15% { transform: translateX(0); } 85%, 100% { transform: translateX(var(--shift)); } }
+
+  .title {
+    font-size: 21px; line-height: 26px; font-weight: 680;
+    font-variation-settings: "wdth" 104, "opsz" 24, "GRAD" 0;
+    letter-spacing: -0.01em;
+  }
+  .artist {
+    font-size: 14.5px; line-height: 19px; font-weight: 460; color: var(--on-surface-variant);
+    font-variation-settings: "wdth" 100, "opsz" 14;
+  }
+
+  .progress { display: flex; align-items: center; gap: 10px; margin-top: 7px; }
+  .progress canvas { flex: 1; min-width: 0; height: 14px; display: block; }
+  .time {
+    font-size: 11.5px; font-weight: 560; color: var(--on-surface-variant);
+    font-variant-numeric: tabular-nums; font-variation-settings: "wdth" 90;
+    min-width: 30px;
+  }
+  .time.total { text-align: right; }
+
+  .swap-in { animation: swap-in 600ms var(--spring-spatial) both; }
+  .swap-in.d1 { animation-delay: 50ms; }
+  .swap-in.d2 { animation-delay: 100ms; }
+  @keyframes swap-in { from { transform: translateY(14px); opacity: 0; filter: blur(4px); } to { transform: none; opacity: 1; filter: none; } }
+</style>
+</head>
+<body>
+  <div class="card hidden" id="card">
+    <div class="wash" id="wash"></div>
+    <div class="art">
+      <div class="cover">
+        <div class="placeholder icon">music_note</div>
+        <img id="imgA" alt=""><img id="imgB" alt="">
+      </div>
+      <div class="badge">
+        <svg viewBox="-22 -22 44 44"><path id="cookie"/></svg>
+        <div class="glyph">
+          <div class="bars"><i></i><i></i><i></i></div>
+          <span class="icon pause">pause</span>
+        </div>
+      </div>
+    </div>
+    <div class="info">
+      <div class="chip" id="chip"><span class="icon" id="chipIcon">music_note</span><span id="player"></span></div>
+      <div class="marquee title" id="title"><span></span></div>
+      <div class="marquee artist" id="artist"><span></span></div>
+      <div class="progress" id="progress">
+        <span class="time" id="elapsed">0:00</span>
+        <canvas id="wave"></canvas>
+        <span class="time total" id="total">0:00</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const SCHEME = params.get("scheme") === "light" ? "light" : "dark";
+const HIDE_ON_PAUSE = params.has("hideOnPause") ? Number(params.get("hideOnPause") || 0) : null;
+document.documentElement.style.setProperty("--scale", params.get("scale") || "1");
+
+const $ = (id) => document.getElementById(id);
+const card = $("card");
+let state = { active: false };
+let pausedSince = null;
+
+/* ---------- colour: OKLCH <-> sRGB, Material You–style scheme from a source colour ---------- */
+
+const toLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const fromLin = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+
+function rgbToOklch(r, g, b) {
+  r = toLin(r / 255); g = toLin(g / 255); b = toLin(b / 255);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363618687 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+  return { L, C: Math.hypot(A, B), h: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360 };
+}
+
+function oklchToRgbRaw(L, C, h) {
+  const a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+  ];
+}
+
+// keep lightness and hue, drop chroma until it fits in sRGB
+function oklch(L, C, h) {
+  const inGamut = (rgb) => rgb.every((v) => v >= -0.0005 && v <= 1.0005);
+  let rgb = oklchToRgbRaw(L, C, h);
+  if (!inGamut(rgb)) {
+    let lo = 0, hi = C;
+    for (let i = 0; i < 16; i++) {
+      const mid = (lo + hi) / 2;
+      if (inGamut(oklchToRgbRaw(L, mid, h))) lo = mid; else hi = mid;
+    }
+    rgb = oklchToRgbRaw(L, lo, h);
+  }
+  const hex = rgb.map((v) => Math.round(fromLin(Math.min(1, Math.max(0, v))) * 255).toString(16).padStart(2, "0")).join("");
+  return "#" + hex;
+}
+
+function scheme({ h, C }) {
+  const c = Math.min(Math.max(C * 1.2, 0.08), 0.16); // keep it lively but never neon
+  const t = (h + 60) % 360;
+  if (SCHEME === "light") return {
+    "--primary": oklch(0.47, c, h), "--on-primary": oklch(0.99, 0.005, h),
+    "--primary-container": oklch(0.90, c * 0.45, h), "--on-primary-container": oklch(0.30, c * 0.6, h),
+    "--secondary-container": oklch(0.91, 0.03, h), "--on-secondary-container": oklch(0.30, 0.03, h),
+    "--tertiary": oklch(0.50, c * 0.7, t),
+    "--surface-container": oklch(0.95, 0.012, h), "--surface-container-highest": oklch(0.89, 0.016, h),
+    "--on-surface": oklch(0.22, 0.012, h), "--on-surface-variant": oklch(0.43, 0.022, h),
+  };
+  return {
+    "--primary": oklch(0.83, c, h), "--on-primary": oklch(0.30, c * 0.55, h),
+    "--primary-container": oklch(0.40, c * 0.7, h), "--on-primary-container": oklch(0.92, c * 0.35, h),
+    "--secondary-container": oklch(0.36, Math.min(0.06, c * 0.45), h), "--on-secondary-container": oklch(0.92, 0.025, h),
+    "--tertiary": oklch(0.83, c * 0.6, t),
+    "--surface-container": oklch(0.22, Math.min(0.03, c * 0.25), h), "--surface-container-highest": oklch(0.31, Math.min(0.035, c * 0.3), h),
+    "--on-surface": oklch(0.94, 0.008, h), "--on-surface-variant": oklch(0.81, 0.022, h),
+  };
+}
+
+function applyScheme(src) {
+  const vars = scheme(src);
+  for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
+}
+
+// pick a source colour: the hue band with the most (lightness-weighted) chroma
+function sourceFromImage(img) {
+  const N = 48;
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = N;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, N, N);
+  const px = ctx.getImageData(0, 0, N, N).data;
+  const BINS = 24, bins = Array.from({ length: BINS }, () => ({ w: 0, x: 0, y: 0, c: 0 }));
+  let total = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    if (px[i + 3] < 128) continue;
+    const { L, C, h } = rgbToOklch(px[i], px[i + 1], px[i + 2]);
+    total++;
+    if (C < 0.035 || L < 0.15 || L > 0.97) continue;
+    const w = C * (1 - Math.abs(L - 0.62));
+    const bin = bins[Math.floor(h / (360 / BINS)) % BINS];
+    bin.w += w; bin.c += C * w;
+    bin.x += Math.cos(h * Math.PI / 180) * w; bin.y += Math.sin(h * Math.PI / 180) * w;
+  }
+  // smooth neighbouring bins so a hue on a bin edge isn't split
+  let best = null, bestScore = 0;
+  bins.forEach((b, i) => {
+    const s = b.w + 0.5 * (bins[(i + 1) % BINS].w + bins[(i + BINS - 1) % BINS].w);
+    if (s > bestScore) { bestScore = s; best = b; }
+  });
+  if (!best || best.w === 0 || bestScore / total < 0.004) return { h: 265, C: 0.02 }; // greyscale cover
+  return { h: (Math.atan2(best.y, best.x) * 180 / Math.PI + 360) % 360, C: best.c / best.w };
+}
+
+/* ---------- cover art ---------- */
+
+let artKey = null, front = $("imgA"), back = $("imgB");
+function setArt(url) {
+  if (url === artKey) return;
+  artKey = url;
+  if (!url) {
+    front.classList.remove("shown");
+    front.parentElement.classList.remove("has-art");
+    $("wash").style.backgroundImage = "none";
+    applyScheme({ h: 265, C: 0.06 });
+    return;
+  }
+  const img = back;
+  img.onload = () => {
+    if (artKey !== url) return;
+    try { applyScheme(sourceFromImage(img)); } catch (e) { console.warn(e); }
+    img.classList.add("shown");
+    img.parentElement.classList.add("has-art");
+    front.classList.remove("shown");
+    [front, back] = [img, front];
+    $("wash").style.backgroundImage = `url("${url}")`;
+  };
+  img.src = url;
+}
+
+/* ---------- text ---------- */
+
+function setMarquee(el, text) {
+  const span = el.firstElementChild;
+  if (span.textContent === text) return false;
+  span.textContent = text;
+  el.classList.remove("overflow");
+  requestAnimationFrame(() => {
+    const over = span.scrollWidth - el.clientWidth;
+    if (over > 2) {
+      el.classList.add("overflow");
+      el.style.setProperty("--shift", `-${over + 24}px`);
+      el.style.setProperty("--dur", `${Math.max(8, over / 18 + 6)}s`);
+    }
+  });
+  return true;
+}
+
+function swapIn(...els) {
+  els.forEach((el, i) => {
+    el.classList.remove("swap-in", "d1", "d2");
+    void el.offsetWidth;
+    el.classList.add("swap-in", ["", "d1", "d2"][Math.min(i, 2)] || "d2");
+  });
+}
+
+const PLAYER_ICONS = { spotify: "graphic_eq", firefox: "public", chromium: "public", mpv: "movie", vlc: "movie" };
+const fmt = (s) => {
+  if (!isFinite(s) || s < 0) s = 0;
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}:${String(sec).padStart(2, "0")}` : `${m}:${String(sec).padStart(2, "0")}`;
+};
+
+function render(s) {
+  const prev = state;
+  state = s;
+  state.receivedAt = performance.now();
+  const playing = s.active && s.status === "Playing";
+  if (s.active && !playing) pausedSince ??= performance.now(); else pausedSince = null;
+  card.classList.toggle("paused", s.active && !playing);
+  if (!s.active) { updateVisibility(); return; }
+
+  const trackChanged = prev.title !== s.title || prev.artist !== s.artist;
+  $("player").textContent = s.player;
+  $("chipIcon").textContent = PLAYER_ICONS[s.player] || "music_note";
+  const t = setMarquee($("title"), s.title);
+  const a = setMarquee($("artist"), s.artist || s.album || "");
+  if (trackChanged && prev.active) swapIn($("title"), $("artist"), $("progress"));
+  $("total").textContent = s.length ? fmt(s.length) : "–:––";
+  setArt(s.art);
+  updateVisibility();
+}
+
+function updateVisibility() {
+  let show = state.active;
+  if (show && HIDE_ON_PAUSE !== null && pausedSince !== null)
+    show = performance.now() - pausedSince < HIDE_ON_PAUSE * 1000;
+  card.classList.toggle("hidden", !show);
+}
+
+/* ---------- animated bits: wavy progress + cookie badge ---------- */
+
+const wave = $("wave"), wctx = wave.getContext("2d");
+let amp = 0, phase = 0, shownProgress = 0, cookieK = 0, cookieRot = 0, last = performance.now();
+
+function cookiePath(k, rot) {
+  const R = 19, n = 9, steps = 180;
+  let d = "";
+  for (let i = 0; i <= steps; i++) {
+    const th = (i / steps) * Math.PI * 2;
+    const r = R * (1 - k + k * Math.cos(n * th)) ;
+    const x = r * Math.cos(th + rot), y = r * Math.sin(th + rot);
+    d += (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2);
+  }
+  return d + "Z";
+}
+
+function position() {
+  if (!state.active) return 0;
+  let p = state.position || 0;
+  if (state.status === "Playing") p += (performance.now() - state.receivedAt) / 1000;
+  return state.length ? Math.min(p, state.length) : p;
+}
+
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  const playing = state.active && state.status === "Playing";
+  const ease = (cur, target, rate) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
+
+  // cookie: scalloped + spinning while playing, morphs to a circle when paused
+  cookieK = ease(cookieK, playing ? 0.075 : 0, 8);
+  if (playing) cookieRot += dt * 0.6;
+  $("cookie").setAttribute("d", cookiePath(cookieK, cookieRot));
+
+  // progress
+  const pos = position();
+  $("elapsed").textContent = fmt(pos);
+  const target = state.length ? pos / state.length : 0;
+  shownProgress = Math.abs(target - shownProgress) > 0.05 ? ease(shownProgress, target, 10) : target;
+
+  const dpr = window.devicePixelRatio || 1;
+  const W = wave.clientWidth, H = wave.clientHeight;
+  if (wave.width !== Math.round(W * dpr) || wave.height !== Math.round(H * dpr)) {
+    wave.width = Math.round(W * dpr); wave.height = Math.round(H * dpr);
+  }
+  // read each frame: the colours are mid-transition after a track change
+  const cs = getComputedStyle(document.documentElement);
+  const cPrimary = cs.getPropertyValue("--primary"), cTrack = cs.getPropertyValue("--secondary-container");
+
+  wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  wctx.clearRect(0, 0, W, H);
+  const mid = H / 2, sw = 4, gap = 5, wl = 22;
+  amp = ease(amp, playing ? 2.6 : 0, 6);
+  if (playing) phase += dt * 2 * Math.PI * 0.9;
+  const x1 = Math.max(sw / 2, (W - sw) * shownProgress + sw / 2);
+  wctx.lineCap = "round"; wctx.lineJoin = "round"; wctx.lineWidth = sw;
+
+  // played: wavy (fades the wave out near its start so the cap sits on the centre line)
+  wctx.strokeStyle = cPrimary;
+  wctx.beginPath();
+  for (let x = sw / 2; x <= x1; x += 1) {
+    const env = Math.min(1, (x - sw / 2) / 10, (x1 - x) / 10);
+    const y = mid + Math.sin((x / wl) * 2 * Math.PI - phase) * amp * Math.max(0, env);
+    x === sw / 2 ? wctx.moveTo(x, y) : wctx.lineTo(x, y);
+  }
+  wctx.stroke();
+
+  // remaining: flat track + stop indicator
+  const xEnd = W - sw / 2;
+  if (x1 + gap + sw < xEnd) {
+    wctx.strokeStyle = cTrack;
+    wctx.beginPath(); wctx.moveTo(x1 + gap + sw / 2, mid); wctx.lineTo(xEnd, mid); wctx.stroke();
+    wctx.fillStyle = cPrimary;
+    wctx.beginPath(); wctx.arc(xEnd, mid, 2, 0, Math.PI * 2); wctx.fill();
+  }
+
+  if (HIDE_ON_PAUSE !== null) updateVisibility();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- wiring ---------- */
+
+applyScheme({ h: 265, C: 0.06 });
+requestAnimationFrame(frame);
+
+function connect() {
+  const es = new EventSource("/events");
+  es.onmessage = (e) => render(JSON.parse(e.data));
+  es.onerror = () => { es.close(); render({ active: false }); setTimeout(connect, 2000); };
+}
+connect();
+</script>
+</body>
+</html>

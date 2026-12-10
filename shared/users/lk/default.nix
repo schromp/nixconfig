@@ -49,7 +49,8 @@
       ./vesktop.nix
       ./wezterm/wezterm.nix
       ./nushell/nushell.nix
-      ./emacs/emacs.nix
+      # ./emacs/emacs.nix
+      ./obs-now-playing/obs-now-playing.nix
     ];
 
     home.flakePath = "/home/lk/repos/nixconfig";

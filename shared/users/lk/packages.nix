@@ -23,7 +23,7 @@ with pkgs;
   # applications
   spotify
   # electron 43.8.7 breaks the renderer (webFrame defineProperty TypeError); drop once nixpkgs electron is fixed
-  (obsidian.override { electron = electron_44; })
+  obsidian
   signal-desktop
   nomacs
   krita
@@ -49,6 +49,7 @@ with pkgs;
   chromium
   trezor-suite
   inputs.colibri.packages.${pkgs.stdenv.hostPlatform.system}.default
+  solidcraft
 
   zed-editor
   claude-code

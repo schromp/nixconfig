@@ -155,11 +155,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796805463,
-        "narHash": "sha256-Cr9X3HcJEi/Rlit+l9hV4pRqrXu4P7yRP6+k8F6DL34=",
+        "lastModified": 1796986340,
+        "narHash": "sha256-FRbNeLyxL4eRu28OaDq0tLeLg4UMINalU5vniLe/1sQ=",
         "owner": "colibri-social",
         "repo": "colibri.social",
-        "rev": "e86ea77883a6ccef34ec4f28c3a07ec108818efb",
+        "rev": "aecc6d42b2e65a2dd8e2809aff4fcfa31bb9bd68",
         "type": "github"
       },
       "original": {

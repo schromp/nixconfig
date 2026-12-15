@@ -85,6 +85,12 @@
 
     colibri.url = "github:colibri-social/colibri.social";
 
+    # Rust toolchains newer than nixpkgs has (languid-desktop needs 1.100)
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # no nixpkgs follows, so the numtide binary cache actually hits
     llm-agents.url = "github:numtide/llm-agents.nix";
 
@@ -142,7 +148,10 @@
 
       homeConfigurations = hosts.hmSystems;
 
-      packages = import ./packages { inherit nixpkgs; };
+      packages = import ./packages {
+        inherit nixpkgs;
+        inherit (inputs) rust-overlay;
+      };
 
       darwinConfigurations = hosts.darwinSystems;
     };

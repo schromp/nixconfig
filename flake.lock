@@ -155,11 +155,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796986340,
-        "narHash": "sha256-FRbNeLyxL4eRu28OaDq0tLeLg4UMINalU5vniLe/1sQ=",
+        "lastModified": 1797197617,
+        "narHash": "sha256-f+Bp8WwELO9VcbIlPQ1n2owYsoTqoo83GR1Wy1vO9vU=",
         "owner": "colibri-social",
         "repo": "colibri.social",
-        "rev": "aecc6d42b2e65a2dd8e2809aff4fcfa31bb9bd68",
+        "rev": "504d612e6c4f6fe06e3557b25ce11b1ecefedc4a",
         "type": "github"
       },
       "original": {
@@ -1476,6 +1476,7 @@
         "nixpkgs": "nixpkgs_10",
         "nixpkgs-25-05": "nixpkgs-25-05",
         "obsidian-skills": "obsidian-skills",
+        "rust-overlay": "rust-overlay_2",
         "sops-nix": "sops-nix",
         "tg": "tg",
         "veshell": "veshell",
@@ -1496,6 +1497,26 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "rev": "ab3536fe850211a96673c6ffb2cb88aab8071cc9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797267994,
+        "narHash": "sha256-pE17kWMafXLEPPWqnKJI7JBbLxuxdnA8SSkUrhmpEcs=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "4740c1e9f7ac4f135d7944780e1e891f5605a9cd",
         "type": "github"
       },
       "original": {

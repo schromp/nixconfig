@@ -1,4 +1,4 @@
-{nixpkgs, ...}: let
+{nixpkgs, rust-overlay, ...}: let
   forAllSystems = function:
     nixpkgs.lib.genAttrs [
       "x86_64-linux"
@@ -12,4 +12,7 @@ in
     colibri-social = pkgs.callPackage ./colibri-social.nix {};
     affine = pkgs.callPackage ./affine.nix {};
     clickhousectl = pkgs.callPackage ./clickhousectl.nix {};
+    languid-desktop = pkgs.callPackage ./languid-desktop.nix {
+      inherit ((pkgs.extend rust-overlay.overlays.default)) rust-bin;
+    };
   })

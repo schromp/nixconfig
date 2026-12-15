@@ -49,6 +49,7 @@ with pkgs;
   chromium
   trezor-suite
   inputs.colibri.packages.${pkgs.stdenv.hostPlatform.system}.default
+  inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.languid-desktop
   solidcraft
 
   zed-editor

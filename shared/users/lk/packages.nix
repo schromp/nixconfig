@@ -49,13 +49,18 @@ with pkgs;
   chromium
   trezor-suite
   inputs.colibri.packages.${pkgs.stdenv.hostPlatform.system}.default
-  inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.languid-desktop
+  (inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.languid-desktop.override {
+    serviceUrl = "https://languid.echsen.club";
+  })
   solidcraft
 
   zed-editor
   claude-code
   claude-agent-acp
+  codex
+  codex-acp
   opencode
+  opencode-desktop
   inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop
 
   # (vesktop.override { withSystemVencord = false; })

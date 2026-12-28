@@ -24,6 +24,9 @@
   libxrandr,
   vulkan-loader,
   wayland,
+  # The Languid service to sign in to (sets LANGUID_URL; an env var at run time still wins).
+  # null keeps the app's default, https://languid.ai.
+  serviceUrl ? null,
 }:
 let
   version = "0.0.12";
@@ -99,7 +102,8 @@ rustPlatform.buildRustPackage {
 
   postFixup = ''
     wrapProgram $out/bin/languid-desktop \
-      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs}
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs} \
+      ${lib.optionalString (serviceUrl != null) "--set-default LANGUID_URL ${lib.escapeShellArg serviceUrl}"}
   '';
 
   meta = {

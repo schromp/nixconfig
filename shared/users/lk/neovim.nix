@@ -38,6 +38,8 @@
     pyright
     # copilot-language-server
     tinymist
+    yaml-language-server
+    kubectl-validate
 
     gopls
     go

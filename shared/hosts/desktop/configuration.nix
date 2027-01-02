@@ -114,7 +114,7 @@ in
     udev = {
       enable = true;
       packages = [
-        pkgs.platformio-core.udev
+        # pkgs.platformio-core.udev
         pkgs.openocd
       ];
     };

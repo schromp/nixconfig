@@ -19,6 +19,7 @@ with pkgs;
   gcx
   inputs.tg.packages.${pkgs.stdenv.hostPlatform.system}.tg # tangled cli
   (callPackage ../../../packages/clickhousectl.nix { }) # for the ClickHouse infra-* agent skills
+  tangled-cli
 
   # applications
   spotify
@@ -60,7 +61,7 @@ with pkgs;
   codex
   codex-acp
   opencode
-  opencode-desktop
+  # opencode-desktop
   inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop
 
   # (vesktop.override { withSystemVencord = false; })

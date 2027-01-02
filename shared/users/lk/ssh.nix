@@ -27,6 +27,12 @@
         identityFile = "~/.ssh/tangled";
         identitiesOnly = true;
       };
+      "knot.colibri.social" = {
+        user = "schro.mp";
+        identityFile = "~/.ssh/tangled";
+        port = 2222;
+        identitiesOnly = true;
+      };
       "tangled.org" = {
         hostname = "tangled.org";
         identityFile = "~/.ssh/tangled";
@@ -55,6 +61,11 @@
         hostname = "192.168.178.2";
         identityFile = "~/.ssh/hetzner-cloudy";
         # data.proxyJump = "root@sparrow.internal.echsen.club";
+      };
+      "colibri-spindle" = {
+        user = "spindle";
+        hostname = "100.81.48.111";
+        # identityFile = "~/.ssh/colibri_spindle";
       };
     };
   };

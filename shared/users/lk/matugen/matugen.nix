@@ -4,7 +4,7 @@ let
     owner = "InioX";
     repo = "matugen-themes";
     rev = "main";
-    sha256 = "sha256-nUfF1KyKK2BherOwPwai6JzsrykP/zKxiAmoi7TTlvw=";
+    sha256 = "sha256-gknya2uOq1YaHNWhLGQ8rwpQ+OF8ia/UXFufOfIF5bI=";
   };
 
   vicinae-theme = pkgs.fetchFromGitHub {
@@ -28,7 +28,7 @@ in
 {
   home.packages = [
     pkgs.matugen
-    pkgs.pywalfox-native
+    # pkgs.pywalfox-native
   ];
 
   home.file.".config/matugen/templates".source = combined-templates;

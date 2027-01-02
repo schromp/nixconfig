@@ -33,6 +33,10 @@
     };
   };
 
+  services.tailscale = {
+    enable = true;
+  };
+
   # now-playing overlay: shared/users/lk/obs-now-playing (Browser Source on :8765)
   programs.obs-studio.enable = true;
 
@@ -50,8 +54,14 @@
 
   # Let Docker containers reach dev servers on the host (snowglobe's nginx proxies
   # *.app.<globe> to host.docker.internal:<port>). Docker bridges only, not the LAN.
-  networking.firewall.interfaces."br-+".allowedTCPPorts = [ 3000 3100 ];
-  networking.firewall.interfaces."docker0".allowedTCPPorts = [ 3000 3100 ];
+  networking.firewall.interfaces."br-+".allowedTCPPorts = [
+    3000
+    3100
+  ];
+  networking.firewall.interfaces."docker0".allowedTCPPorts = [
+    3000
+    3100
+  ];
 
   # Bootloader stuff
   boot.loader = {
